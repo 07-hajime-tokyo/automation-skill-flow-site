@@ -113,6 +113,11 @@ a {
   font-weight: 700;
 }
 
+.block-link {
+  display: block;
+  margin-top: 8px;
+}
+
 .ledger-link {
   flex: 0 0 auto;
   border: 1px solid #fed7aa;
@@ -381,6 +386,7 @@ a {
 
 .access-grid,
 .meaning-grid,
+.setup-grid,
 .glossary {
   display: grid;
   gap: 10px;
@@ -396,8 +402,14 @@ a {
   margin-top: 14px;
 }
 
+.setup-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
 .meaning-card,
-.access-card {
+.access-card,
+.setup-card {
   min-width: 0;
   border: 1px solid #fed7aa;
   border-radius: 8px;
@@ -445,6 +457,11 @@ a {
   margin-top: 10px;
 }
 
+.setup-card h3 {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
 .meaning-card h3 {
   margin-top: 10px;
   font-size: 14px;
@@ -467,6 +484,25 @@ a {
 .mini-list li {
   margin: 5px 0;
   overflow-wrap: anywhere;
+}
+
+.command-block {
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0 0;
+  overflow: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #111827;
+  color: #f8fafc;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.command-block code {
+  white-space: pre;
 }
 
 .glossary {
@@ -575,6 +611,7 @@ a {
   .stats-grid,
   .access-grid,
   .meaning-grid,
+  .setup-grid,
   .glossary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -610,6 +647,7 @@ a {
   .stats-grid,
   .access-grid,
   .meaning-grid,
+  .setup-grid,
   .glossary {
     grid-template-columns: 1fr;
   }

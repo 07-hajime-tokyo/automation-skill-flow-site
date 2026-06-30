@@ -31,6 +31,7 @@ if (window.mermaid) {
 
 const views = [
   { id: "overview", label: "全体", kicker: "System" },
+  { id: "setup-guide", label: "環境共有", kicker: "Setup" },
   ...data.skills.map((skill) => ({
     id: skill.id,
     label: `${skill.step}. ${skill.title}`,
@@ -118,6 +119,15 @@ function renderMiniList(items) {
     list.appendChild(li);
   });
   return list;
+}
+
+function renderCommandBlock(lines) {
+  const pre = document.createElement("pre");
+  pre.className = "command-block";
+  const code = document.createElement("code");
+  code.textContent = Array.isArray(lines) ? lines.join("\n") : lines;
+  pre.appendChild(code);
+  return pre;
 }
 
 function renderGlossary(items) {
@@ -333,6 +343,77 @@ function renderOverview(content) {
   content.appendChild(compact);
 }
 
+function renderSetupGuide(content) {
+  const setup = data.setupGuide;
+  const header = document.createElement("section");
+  header.className = "intro";
+  header.appendChild(textEl("p", "eyebrow", "shared workspace"));
+  header.appendChild(textEl("h2", "", setup.title));
+  header.appendChild(textEl("p", "lead", setup.lead));
+  header.appendChild(renderTags(setup.tags));
+  content.appendChild(header);
+
+  const flowPanel = panel("全体の流れ", "setup flow");
+  flowPanel.appendChild(noteEl(setup.flowNote));
+  flowPanel.appendChild(renderMermaid(setup.diagram));
+  content.appendChild(flowPanel);
+
+  const reposPanel = panel("3つの正本", "github / vercel");
+  const repoGrid = document.createElement("div");
+  repoGrid.className = "setup-grid";
+  setup.repositories.forEach((repo) => {
+    const card = document.createElement("article");
+    card.className = "setup-card";
+    card.appendChild(textEl("span", "access-label", repo.label));
+    card.appendChild(textEl("h3", "", repo.name));
+    card.appendChild(textEl("p", "muted compact", repo.purpose));
+    const gitLink = document.createElement("a");
+    gitLink.className = "plain-link";
+    gitLink.href = repo.github;
+    gitLink.target = "_blank";
+    gitLink.rel = "noreferrer";
+    gitLink.textContent = "GitHub";
+    card.appendChild(gitLink);
+    if (repo.vercel) {
+      const vercelLink = document.createElement("a");
+      vercelLink.className = "plain-link block-link";
+      vercelLink.href = repo.vercel;
+      vercelLink.target = "_blank";
+      vercelLink.rel = "noreferrer";
+      vercelLink.textContent = "Vercel";
+      card.appendChild(vercelLink);
+    }
+    repoGrid.appendChild(card);
+  });
+  reposPanel.appendChild(repoGrid);
+  content.appendChild(reposPanel);
+
+  const commandGrid = document.createElement("div");
+  commandGrid.className = "detail-grid";
+  setup.commandGroups.forEach((group) => {
+    const commandPanel = panel(group.title, group.kicker);
+    commandPanel.appendChild(textEl("p", "muted", group.note));
+    commandPanel.appendChild(renderCommandBlock(group.commands));
+    commandGrid.appendChild(commandPanel);
+  });
+  content.appendChild(commandGrid);
+
+  const readPanel = panel("最初に読む順番", "read order");
+  readPanel.appendChild(noteEl("AI作業者が変わっても、同じ前提から始めるための入口です。"));
+  readPanel.appendChild(renderPathList("Files", setup.readOrder));
+  content.appendChild(readPanel);
+
+  const terminalPanel = panel("Codexでターミナルを開く", "terminal");
+  terminalPanel.appendChild(textEl("p", "muted", setup.terminal.lead));
+  terminalPanel.appendChild(renderMiniList(setup.terminal.steps));
+  terminalPanel.appendChild(renderCommandBlock(setup.terminal.fallbackCommands));
+  content.appendChild(terminalPanel);
+
+  const cautionPanel = panel("つまずきやすい点", "guardrails");
+  cautionPanel.appendChild(renderMiniList(setup.cautions));
+  content.appendChild(cautionPanel);
+}
+
 function renderSkill(content, skill) {
   const header = document.createElement("section");
   header.className = "intro";
@@ -434,6 +515,8 @@ function renderContent() {
 
   if (state.activeView === "overview") {
     renderOverview(content);
+  } else if (state.activeView === "setup-guide") {
+    renderSetupGuide(content);
   } else if (state.activeView === "metrics") {
     renderMetrics(content);
   } else if (state.activeView === "future") {

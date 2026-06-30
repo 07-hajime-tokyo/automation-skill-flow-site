@@ -1,5 +1,5 @@
 window.SKILL_FLOW_DATA = {
-  generatedAt: "2026-06-30",
+  generatedAt: "2026-07-01",
   glossary: [
     { term: "handoff JSON", plain: "次のAIへ渡す引き継ぎメモ" },
     { term: "latest.json", plain: "いちばん新しい確認結果" },
@@ -56,6 +56,126 @@ window.SKILL_FLOW_DATA = {
   S5 -.禁止.-> X5["live収集・推測・無断deploy"]
   S6 -.禁止.-> X6["発送作成・invoice編集・Sellsta更新"]
   S7 -.禁止.-> X7["修正・push・deploy・業務データ再収集"]`,
+  },
+  setupGuide: {
+    title: "他PCでCodex/Claude作業環境を共有する",
+    lead:
+      "GitHubを正本にして、別PCでも同じAIメモ、手順、サイトを読めるようにするための最短手順です。ローカルは作業場、GitHubは履歴つきの正本、Vercelは見る場所として分けます。",
+    tags: [
+      "GitHubを正本にする",
+      "Codex / Claude Code共通",
+      "Vercelは閲覧場所",
+      "秘密情報は残さない",
+    ],
+    flowNote:
+      "新しいPCでは、まずGitHubから正本をcloneし、AIメモを読んでから作業します。公開は固定スクリプトを使い、Vercelのスコープ違いを避けます。",
+    diagram: `flowchart LR
+  A["新しいPC"] --> B["GitHubからclone"]
+  B --> C["AGENTS / CLAUDE / ai-memoryを読む"]
+  C --> D["CodexまたはClaude Codeで作業"]
+  D --> E["git statusで差分確認"]
+  E --> F["commit / push"]
+  F --> G["Vercel公開URLで確認"]
+  D --> H["必要ならCodexのターミナルを開く"]
+  H --> I["cdで作業フォルダへ移動"]
+  I --> D
+  C --> J["docs/github-vercel-operations.md"]
+  J --> K["npm run deploy:vercel -- サイト名"]
+  K --> G`,
+    repositories: [
+      {
+        label: "Memory",
+        name: "todo-structure-lab",
+        purpose: "AIメモ、会話ログ、GitHub/Vercel運用の正本。",
+        github: "https://github.com/07-hajime-tokyo/todo-structure-lab",
+        vercel: "https://todo-structure-lab.vercel.app/",
+      },
+      {
+        label: "Food",
+        name: "air-fryer-times",
+        purpose: "エアフライヤー加熱時間メモの公開サイト。",
+        github: "https://github.com/07-hajime-tokyo/air-fryer-times",
+        vercel: "https://air-fryer-times.vercel.app/",
+      },
+      {
+        label: "Flow",
+        name: "automation-skill-flow-site",
+        purpose: "スキル分割、手順、見る/書く場所の図解サイト。",
+        github: "https://github.com/07-hajime-tokyo/automation-skill-flow-site",
+        vercel: "https://automation-skill-flow-site.vercel.app/",
+      },
+    ],
+    commandGroups: [
+      {
+        title: "初回セットアップ",
+        kicker: "clone",
+        note: "GitHub CLIにログイン済みなら、この3つをまとめて取得します。",
+        commands: [
+          "mkdir -p ~/Documents/codex-work",
+          "cd ~/Documents/codex-work",
+          "gh repo clone 07-hajime-tokyo/todo-structure-lab",
+          "gh repo clone 07-hajime-tokyo/air-fryer-times",
+          "gh repo clone 07-hajime-tokyo/automation-skill-flow-site",
+        ],
+      },
+      {
+        title: "作業開始",
+        kicker: "pull",
+        note: "作業前に最新化して、別PCの変更とぶつからないようにします。",
+        commands: [
+          "cd ~/Documents/codex-work/todo-structure-lab",
+          "git pull --ff-only",
+          "git status -sb",
+        ],
+      },
+      {
+        title: "Vercel公開",
+        kicker: "deploy",
+        note: "公開は固定スクリプトを使います。日常の公開でvercel --nameやvercel git connectは使いません。",
+        commands: [
+          "npm run deploy:vercel -- --list",
+          "npm run deploy:vercel -- todo-structure-lab",
+          "npm run deploy:vercel -- air-fryer-times",
+          "npm run deploy:vercel -- automation-skill-flow-site",
+        ],
+      },
+      {
+        title: "GitHub CLI確認",
+        kicker: "auth",
+        note: "cloneやpushで止まる時は、まずGitHubのログイン状態を見ます。",
+        commands: ["gh auth status", "git remote -v"],
+      },
+    ],
+    readOrder: [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/ai-memory.md",
+      "docs/github-vercel-operations.md",
+      "docs/system-map.md",
+    ],
+    terminal: {
+      lead:
+        "Codexアプリ内では、下部のTerminal/端末パネル、または`>_`のようなターミナルアイコンから開きます。見つからない時はMacのターミナルでも同じ作業ができます。",
+      steps: [
+        "Codex画面の下部パネルを広げる",
+        "Terminal / 端末 / `>_` アイコンを開く",
+        "作業したいリポジトリへ`cd`する",
+        "Codexに「このフォルダで作業して」と伝える",
+        "見つからない時はMacのTerminal.appで代用する",
+      ],
+      fallbackCommands: [
+        "cd ~/Documents/codex-work/todo-structure-lab",
+        "pwd",
+        "git status -sb",
+      ],
+    },
+    cautions: [
+      "ローカルだけに置いたメモは、別PCでは見えない。継続価値があるものはGitHubへpushする。",
+      "作業前は`git pull --ff-only`、作業後は`git status -sb`を見る。",
+      "秘密情報、カード情報、OTP、認証トークン、生の私信はGitHubへ入れない。",
+      "Vercel公開ではスコープ違いを避けるため、固定スクリプトを使う。",
+      "同じファイルをCodexとClaude Codeで同時編集しない。",
+    ],
   },
   skills: [
     {
