@@ -1,0 +1,8 @@
+{
+  "name": "automation-skill-flow-site",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "python3 -m http.server 4178 --bind 127.0.0.1"
+  }
+}

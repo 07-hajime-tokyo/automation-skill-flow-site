@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Automation Skill Flow</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css?v=20260630-meaning" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">AS</span>
+          <div>
+            <h1>Automation Skill Flow</h1>
+            <p>Macローカル定期実行のスキル分割、依存関係、実行時間記録を確認する図解サイト</p>
+          </div>
+        </div>
+        <a
+          class="ledger-link"
+          href="https://docs.google.com/spreadsheets/d/1yoca71Wp-2QPen8sp38xZ_cUx640oTc5fPXyWO6kBt0/edit"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Runtime Ledger
+        </a>
+      </header>
+
+      <main class="layout">
+        <aside class="sidebar">
+          <div class="sidebar-title">FLOW MAP</div>
+          <nav id="viewNav" class="nav-list" aria-label="図解ビュー"></nav>
+          <section class="path-panel" aria-label="保存場所">
+            <h2>Local Root</h2>
+            <p>/Users/ha_m/.codex</p>
+            <h2>Workspace</h2>
+            <p>/Users/ha_m/Documents/クリエイティブ</p>
+          </section>
+        </aside>
+
+        <section id="content" class="content" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="./data.js?v=20260630-meaning"></script>
+    <script src="./app.js?v=20260630-meaning"></script>
+  </body>
+</html>
